@@ -1,0 +1,53 @@
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score
+
+# Step 1: Predefined dataset
+data = {
+    'tenure': [1, 2, 3, 4, 5, 6, 7, 8, 2, 3],
+    'monthly_charges': [200, 300, 250, 400, 500, 600, 650, 700, 220, 270],
+    'contract': ['monthly', 'monthly', 'yearly', 'yearly', 'yearly',
+                 'yearly', 'yearly', 'yearly', 'monthly', 'monthly'],
+    'churn': ['yes', 'yes', 'no', 'no', 'no', 'no', 'no', 'no', 'yes', 'yes']
+}
+
+df = pd.DataFrame(data)
+
+# Step 2: Encode categorical data
+le_contract = LabelEncoder()
+le_churn = LabelEncoder()
+
+df['contract'] = le_contract.fit_transform(df['contract'])  # monthly=0, yearly=1
+df['churn'] = le_churn.fit_transform(df['churn'])          # no=0, yes=1
+
+# Step 3: Features & target
+X = df[['tenure', 'monthly_charges', 'contract']]
+y = df['churn']
+
+# Step 4: Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 5: Train model
+model = DecisionTreeClassifier()
+model.fit(X_train, y_train)
+
+# Step 6: Prediction
+y_pred = model.predict(X_test)
+
+# Step 7: Accuracy
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+# Step 8: Custom prediction function
+def predict_churn(tenure, monthly_charges, contract_type):
+    contract_encoded = le_contract.transform([contract_type])
+    pred = model.predict([[tenure, monthly_charges, contract_encoded[0]]])
+    return "CHURN" if pred[0] == 1 else "NO CHURN"
+
+# Step 9: Test examples
+print(predict_churn(2, 250, 'monthly'))
+print(predict_churn(6, 600, 'yearly'))
